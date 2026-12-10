@@ -28,6 +28,7 @@ export function HtmlPreview(props: {
   title: string;
   embedSandboxMode: EmbedSandboxMode;
   sessionFileSource?: SessionFileSource;
+  assetBaseUrl?: string;
 }) {
   return (
     <ChatImportBoundary
@@ -41,6 +42,7 @@ export function HtmlPreview(props: {
         title={props.title}
         embedSandboxMode={props.embedSandboxMode}
         sessionFileSource={props.sessionFileSource}
+        assetBaseUrl={props.assetBaseUrl}
       />
     </ChatImportBoundary>
   );
