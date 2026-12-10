@@ -1,5 +1,6 @@
 import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@openclaw/gateway-client/browser";
 import { asNullableRecord as asRecord } from "@openclaw/normalization-core/record-coerce";
+import { openGatewayWebSocket } from "../../api/gateway-browser-socket.ts";
 import { resolveGatewayWebSocketUrl } from "../../lib/gateway-websocket-url.ts";
 import { listen } from "../../lib/reactive/listener.ts";
 import type { BrowserRequestClient } from "./browser-client.ts";
@@ -40,7 +41,9 @@ class BrowserScreencastClient {
   private closed = false;
 
   constructor(private readonly options: BrowserScreencastOptions) {
-    this.socket = new WebSocket(resolveGatewayWebSocketUrl(options.wsPath, options.gatewayUrl));
+    this.socket = openGatewayWebSocket(
+      resolveGatewayWebSocketUrl(options.wsPath, options.gatewayUrl),
+    );
     this.socket.binaryType = "arraybuffer";
     const listenerOptions = { signal: this.events.signal };
     listen(this.socket, "message", (event) => this.receive(event.data), listenerOptions);

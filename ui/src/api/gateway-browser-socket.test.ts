@@ -2,7 +2,7 @@
 import { getEventListeners } from "node:events";
 import { DEFAULT_PREAUTH_HANDSHAKE_TIMEOUT_MS } from "@openclaw/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createBrowserGatewaySocket } from "./gateway-browser-socket.ts";
+import { createBrowserGatewaySocket, openGatewayWebSocket } from "./gateway-browser-socket.ts";
 
 type MockSocketEvent = { code?: number; data?: unknown; reason?: string };
 
@@ -208,5 +208,46 @@ describe("createBrowserGatewaySocket with an embedder transport", () => {
     });
     expect(createWebSocket).not.toHaveBeenCalled();
     expect(sockets).toHaveLength(1);
+  });
+});
+
+describe("openGatewayWebSocket", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", globalThis);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("uses a browser WebSocket when no loader carries the page", () => {
+    sockets.length = 0;
+    vi.stubGlobal("WebSocket", MockWebSocket);
+    const socket = openGatewayWebSocket("wss://gateway.example/browser/screencast?token=t");
+    expect(sockets).toEqual([socket]);
+  });
+
+  it("opens panel streams on the loader socket and sends only each view's bytes", () => {
+    vi.stubGlobal("document", {
+      documentElement: {
+        getAttribute: (name: string) => (name === "data-openclaw-id-enabled" ? "true" : ""),
+      },
+    });
+    sockets.length = 0;
+    vi.stubGlobal("WebSocket", MockWebSocket);
+    const sent: unknown[] = [];
+    const carried = { send: (data: unknown) => sent.push(data) } as unknown as WebSocket;
+    const createWebSocket = vi.fn(() => carried);
+    vi.stubGlobal("__openclawTransport", { createWebSocket });
+
+    const socket = openGatewayWebSocket("wss://claw.example/desktop/observe?token=t");
+    const queue = new Uint8Array([9, 9, 1, 2, 3, 9, 9, 9]);
+    socket.send(new Uint8Array(queue.buffer, 2, 3));
+    socket.send("hello");
+
+    expect(socket).toBe(carried);
+    expect(createWebSocket).toHaveBeenCalledExactlyOnceWith(
+      "wss://claw.example/desktop/observe?token=t",
+    );
+    expect(sockets).toHaveLength(0);
+    expect(sent).toEqual([new Uint8Array([1, 2, 3]), "hello"]);
+    expect((sent[0] as Uint8Array).buffer.byteLength).toBe(3);
   });
 });
