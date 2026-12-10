@@ -5,6 +5,7 @@ const enChatToolWidgets = {
   chat: {
     toolCards: {
       canvas: "Canvas",
+      canvasUnavailable: "Couldn’t load this canvas. Reload the chat to try again.",
       showRawDetails: "Show raw details",
       hideRawDetails: "Hide raw details",
       widgetActions: "Widget actions",

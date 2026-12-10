@@ -31,6 +31,7 @@ import {
 } from "../../../lib/chat/canvas-embed-policy.ts";
 import { createCanvasFramePresentation } from "../../../lib/chat/canvas-frame-presentation.ts";
 import { getCanvasWidgetFrameConnectionGeneration } from "../../../lib/chat/canvas-widget-frame-generation.ts";
+import { isLoaderUncarriedFrame } from "../../../lib/chat/loader-frame.ts";
 import type {
   CanvasToolPreview,
   ToolPreview as ToolPreviewModel,
@@ -58,6 +59,10 @@ import {
 } from "./widget-preview-layout.ts";
 
 registerEnglishCatalog(registerChatToolWidgetsEnglish);
+
+const LoaderCanvasFrame = lazy(() => import("./loader-canvas-frame.tsx"), {
+  export: "LoaderCanvasFrame",
+});
 
 registerEnglishCatalog(registerChatSessionEnglish);
 
@@ -379,6 +384,13 @@ function WidgetContent(props: {
     (props.preview.sandbox !== "strict" && isManagedCanvasDocumentPreview(props.preview));
   const layoutKey = () => widgetPreviewLayoutKey(props.preview);
   const height = () => widgetPreviewHeight(props.preview, props.options?.widgetLayout);
+  const frameSrc = createMemo(() =>
+    resolveCanvasIframeUrl(
+      props.preview.url,
+      props.options?.canvasPluginSurfaceUrl,
+      props.options?.allowExternalEmbedUrls ?? false,
+    ),
+  );
   return (
     <Show
       when={props.options?.mediaReadAllowed !== false}
@@ -390,23 +402,40 @@ function WidgetContent(props: {
           <Show
             when={managed()}
             fallback={
-              <PreviewFrame
-                onExportSource={props.onExportSource}
-                params={{
-                  title: props.preview.title?.trim() || t("chat.toolCards.canvas"),
-                  src: resolveCanvasIframeUrl(
-                    props.preview.url,
-                    props.options?.canvasPluginSurfaceUrl,
-                    props.options?.allowExternalEmbedUrls ?? false,
-                  ),
-                  frameKey: props.preview.url?.trim() || props.preview.viewId?.trim(),
-                  height: height(),
-                  onHeightChange: (nextHeight, settled) =>
-                    props.options?.widgetLayout?.write(layoutKey(), nextHeight, rowKey(), settled),
-                  sandbox: props.sandbox,
-                  promptCapable: isInternalCanvasEntryUrl(props.preview.url),
-                }}
-              />
+              <Show
+                when={!isLoaderUncarriedFrame(frameSrc(), props.sandbox)}
+                fallback={
+                  <ChatLazyBoundary
+                    fallback={<div style={{ display: "block", "min-height": `${height()}px` }} />}
+                  >
+                    <LoaderCanvasFrame
+                      src={frameSrc() ?? ""}
+                      title={props.preview.title?.trim() || t("chat.toolCards.canvas")}
+                      sandbox={props.sandbox}
+                      height={height()}
+                    />
+                  </ChatLazyBoundary>
+                }
+              >
+                <PreviewFrame
+                  onExportSource={props.onExportSource}
+                  params={{
+                    title: props.preview.title?.trim() || t("chat.toolCards.canvas"),
+                    src: frameSrc(),
+                    frameKey: props.preview.url?.trim() || props.preview.viewId?.trim(),
+                    height: height(),
+                    onHeightChange: (nextHeight, settled) =>
+                      props.options?.widgetLayout?.write(
+                        layoutKey(),
+                        nextHeight,
+                        rowKey(),
+                        settled,
+                      ),
+                    sandbox: props.sandbox,
+                    promptCapable: isInternalCanvasEntryUrl(props.preview.url),
+                  }}
+                />
+              </Show>
             }
           >
             {(_managed) => {

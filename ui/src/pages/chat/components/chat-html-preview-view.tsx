@@ -29,6 +29,7 @@ export function HtmlPreview(props: {
   embedSandboxMode: EmbedSandboxMode;
   sessionFileSource?: SessionFileSource;
   assetBaseUrl?: string;
+  fill?: boolean;
 }) {
   return (
     <ChatImportBoundary
@@ -43,6 +44,11 @@ export function HtmlPreview(props: {
         embedSandboxMode={props.embedSandboxMode}
         sessionFileSource={props.sessionFileSource}
         assetBaseUrl={props.assetBaseUrl}
+        style={
+          props.fill
+            ? { display: "flex", flex: "1 1 auto", "flex-direction": "column", "min-height": "0" }
+            : undefined
+        }
       />
     </ChatImportBoundary>
   );
