@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { afterEach, expect, it, vi } from "vitest";
-import { SESSIONS_FILES_ASSET_MAX_BYTES } from "../../../../../packages/gateway-protocol/src/schema/sessions-files.js";
+import { SESSIONS_FILES_ASSET_MAX_BYTES } from "../../../../../packages/gateway-protocol/src/session-limits.js";
 import { readGatewayDocumentAssets } from "./chat-html-preview-gateway-assets.ts";
 
 afterEach(() => vi.unstubAllGlobals());

@@ -2,7 +2,7 @@ import type { SessionsFilesAssetsResult } from "@openclaw/gateway-protocol";
 import {
   SESSIONS_FILES_ASSET_MAX_BYTES,
   SESSIONS_FILES_ASSETS_MAX_TOTAL_BYTES,
-} from "../../../../../packages/gateway-protocol/src/schema/sessions-files.js";
+} from "../../../../../packages/gateway-protocol/src/session-limits.js";
 import { bytesToBase64 } from "../../../lib/bytes-base64.ts";
 
 type Asset = SessionsFilesAssetsResult["assets"][number];

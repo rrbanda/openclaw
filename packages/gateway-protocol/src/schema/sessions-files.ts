@@ -150,9 +150,11 @@ export const SessionsFilesDownloadResultSchema = closedObject({
   expiresAt: NonEmptyString,
 });
 
-export { SESSIONS_FILES_ASSETS_MAX_REFS } from "../session-limits.js";
-export const SESSIONS_FILES_ASSET_MAX_BYTES = 1024 * 1024;
-export const SESSIONS_FILES_ASSETS_MAX_TOTAL_BYTES = 4 * 1024 * 1024;
+export {
+  SESSIONS_FILES_ASSET_MAX_BYTES,
+  SESSIONS_FILES_ASSETS_MAX_REFS,
+  SESSIONS_FILES_ASSETS_MAX_TOTAL_BYTES,
+} from "../session-limits.js";
 
 const sessionFileAssetRefSchema = Type.String({
   minLength: 1,
